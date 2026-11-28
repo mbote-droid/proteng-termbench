@@ -5,6 +5,10 @@ All notable changes to this project are recorded here. The format follows
 
 ## Unreleased
 
+## 0.2.0 (2026-11-28)
+
+DOI: [10.5281/zenodo.24634917](https://doi.org/10.5281/zenodo.24634917)
+
 ### Fixed
 - CI installs the `agent` dependency group, so the t01 and t05 reference
   solutions run in the check, reproducibility and validation jobs.
@@ -14,8 +18,11 @@ All notable changes to this project are recorded here. The format follows
 ### Added
 - Contributing guide, security policy, code of conduct, issue and pull request
   templates, dev container.
+- Docs site and a validation dashboard built from the recorded campaigns.
+- `validation/report.py`, which refreshes the results table in the validation
+  report.
 
-## 0.2.0
+### Initial content
 
 - Six tasks (t01 model triage to t06 inhibitor mechanism) with generators,
   expert references and layered graders.
