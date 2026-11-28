@@ -1,7 +1,7 @@
 # ProtEng-TermBench
 
 [![ci](https://github.com/mbote-droid/proteng-termbench/actions/workflows/ci.yml/badge.svg)](https://github.com/mbote-droid/proteng-termbench/actions/workflows/ci.yml)
-[![DOI](https://zenodo.org/badge/github/1468078181.svg)](https://doi.org/10.5281/zenodo.24634917)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24634917-blue)](https://doi.org/10.5281/zenodo.24634917)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 [![open in codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/mbote-droid/proteng-termbench)
