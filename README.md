@@ -53,6 +53,13 @@ every hidden case. Diagnostics list which checks failed.
 * **Determinism.** Single-threaded maths, fixed seeds, rounded JSON; the same
   seed always gives the same verdict.
 
+## Requirements
+
+Linux or macOS, with Python 3.12+ and [uv](https://docs.astral.sh/uv/). The
+runner and the agent harness use POSIX features (`pwd`, resource limits,
+process groups), so native Windows is not supported: `pytest` stops at
+collection with `No module named 'pwd'`. On Windows, use WSL2 (below).
+
 ## Quick start
 
 ```bash
@@ -68,6 +75,23 @@ make check          # lint, strict types, tests, reference solutions on dev seed
 
 `--trusted` is only for your own reference code when running as root; for an
 untrusted submission use `--sandbox-user` (see `docs/DESIGN.md`).
+
+### Windows (WSL2)
+
+Run everything inside an Ubuntu WSL2 terminal, and keep the clone in the Linux
+home folder (`~`), not under `/mnt/c`, which is slow:
+
+```bash
+sudo apt update && sudo apt install -y git curl build-essential
+curl -LsSf https://astral.sh/uv/install.sh | sh && source ~/.bashrc
+git clone https://github.com/mbote-droid/proteng-termbench && cd proteng-termbench
+uv sync --frozen --group agent
+uv run pytest -q
+```
+
+WSL2 takes up to half of the machine's RAM by default. On an 8 GB machine,
+cap it with `memory=5GB` under `[wsl2]` in `%USERPROFILE%\.wslconfig` and use a
+small Ollama model (about 3B parameters).
 
 ## Task layout
 
