@@ -129,9 +129,13 @@ class Gemini:
                 parts: list[dict[str, Any]] = []
                 if m["text"]:
                     parts.append({"text": m["text"]})
-                parts += [
-                    {"functionCall": {"name": c["name"], "args": c["args"]}} for c in m["calls"]
-                ]
+                for c in m["calls"]:
+                    call_part: dict[str, Any] = {
+                        "functionCall": {"name": c["name"], "args": c["args"]}
+                    }
+                    if c.get("signature"):  # Gemini rejects a later turn that drops it
+                        call_part["thoughtSignature"] = c["signature"]
+                    parts.append(call_part)
                 contents.append({"role": "model", "parts": parts or [{"text": ""}]})
             else:
                 part = {
@@ -165,6 +169,7 @@ class Gemini:
                 "id": f"call{i}",
                 "name": p["functionCall"]["name"],
                 "args": p["functionCall"].get("args") or {},
+                **({"signature": p["thoughtSignature"]} if p.get("thoughtSignature") else {}),
             }
             for i, p in enumerate(p for p in parts if "functionCall" in p)
         ]
