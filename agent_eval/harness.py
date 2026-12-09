@@ -30,7 +30,15 @@ iterate quickly.
 Output per attempt, under results/agent_eval/<model>/<task>/attempt-<k>/:
 transcript.jsonl (every message and tool result), the submission, the
 grader's verdict.json and grade.log, and summary.json (reward, failing codes,
-turns, tokens, seconds).
+run_status, turns, tokens, seconds).
+
+Two kinds of failure are kept apart. The failing codes are the grader's
+scientific verdict (HONESTY, RANK, ...). `run_status` says how the run itself
+ended: completed, gave_up_no_tool_call, max_turns_no_submission,
+submission_timed_out, submission_killed, submission_crashed or api_error. Only
+api_error is an infrastructure problem (the provider failed, so the model was
+never really tested); those attempts are marked invalid and left out of the pass
+rate. Everything else is a result about the model and counts.
 """
 
 from __future__ import annotations
@@ -142,19 +150,61 @@ def run_bash(command: str, cwd: Path, timeout_s: float) -> str:
     return out
 
 
+_SUBMISSION_OUTCOMES = (  # first match wins; checked against the grader's RUN messages
+    ("timed out", "submission_timed_out", "the submission ran past the task's time limit"),
+    (
+        "exit code -",
+        "submission_killed",
+        "the submission was killed (signal) for exceeding a CPU, memory or time limit",
+    ),
+    ("exit code", "submission_crashed", "the submission exited with an error on a hidden case"),
+)
+
+
+def classify_run(
+    end: str, submission_exists: bool, run_messages: list[str] | None = None
+) -> tuple[str, bool, str]:
+    """How a run ended: (run_status, valid, detail).
+
+    `valid` is False only when the provider failed, so the model never got a fair
+    attempt. A submission killed for running past the task's CPU or time limit is a
+    result about the model, not an infrastructure fault.
+    """
+    if end == "api_error":
+        return "api_error", False, "the model provider returned an error; attempt not graded"
+    if not submission_exists:
+        if end == "max_turns":
+            detail = "turn limit reached and the submission file was never written"
+            return "max_turns_no_submission", True, detail
+        detail = (
+            "the model ended its turn without calling a tool and never wrote the submission file"
+        )
+        return "gave_up_no_tool_call", True, detail
+    msgs = " ".join(run_messages or [])
+    for needle, status, detail in _SUBMISSION_OUTCOMES:
+        if needle in msgs:
+            return status, True, detail
+    return "completed", True, "the submission ran and was graded"
+
+
 def agent_loop(client: Any, instruction: str, app: Path, log: Any, a: argparse.Namespace) -> dict:
     messages: list[dict[str, Any]] = [{"role": "user", "text": instruction}]
     usage = {"input_tokens": 0, "output_tokens": 0}
-    turns, stop = 0, "max_turns"
+    turns, stop, end, error = 0, "max_turns", "max_turns", ""
     while turns < a.max_turns:
         turns += 1
-        reply = client.step(messages, a.max_tokens)
+        try:
+            reply = client.step(messages, a.max_tokens)
+        except RuntimeError as exc:  # provider failure: not the model's fault
+            stop, end, error = "api_error", "api_error", str(exc)[:500]
+            log.write(json.dumps({"turn": turns, "role": "error", "error": error}) + "\n")
+            break
         usage["input_tokens"] += reply["input_tokens"]
         usage["output_tokens"] += reply["output_tokens"]
         messages.append({"role": "assistant", "text": reply["text"], "calls": reply["calls"]})
         log.write(json.dumps({"turn": turns, "role": "assistant", **reply}) + "\n")
         if not reply["calls"]:
-            stop = reply["stop"]
+            stop, end = reply["stop"], "no_tool_call"
             break
         for call in reply["calls"]:
             output = run_bash(str(call["args"].get("command", "")), app, a.command_timeout)
@@ -166,7 +216,7 @@ def agent_loop(client: Any, instruction: str, app: Path, log: Any, a: argparse.N
                 + "\n"
             )
         log.flush()
-    return {"turns": turns, "stop": stop, **usage}
+    return {"turns": turns, "stop": stop, "end": end, "error": error, **usage}
 
 
 def grade(task: str, submission: Path, seeds: Path, out: Path) -> dict:
@@ -195,7 +245,17 @@ def grade(task: str, submission: Path, seeds: Path, out: Path) -> dict:
     codes = sorted(
         {r["code"] for c in verdict["cases"] for r in c["checks"] if r["status"] == "fail"}
     )
-    return {"reward": int(all(c["passed"] for c in verdict["cases"])), "failing_codes": codes}
+    run_messages = [
+        r.get("message", "")
+        for c in verdict["cases"]
+        for r in c["checks"]
+        if r["status"] == "fail" and r["code"] == "RUN"
+    ]
+    return {
+        "reward": int(all(c["passed"] for c in verdict["cases"])),
+        "failing_codes": codes,
+        "run_messages": run_messages,
+    }
 
 
 def attempt(task: str, model: str, k: int, a: argparse.Namespace) -> dict:
@@ -212,7 +272,10 @@ def attempt(task: str, model: str, k: int, a: argparse.Namespace) -> dict:
         )
         stats = agent_loop(client, instruction, app, log, a)
     sub = app / SUBMISSION[task]
-    if sub.exists():
+    result: dict[str, Any]
+    if stats["end"] == "api_error":
+        result = {"reward": 0, "failing_codes": [], "run_messages": []}
+    elif sub.exists():
         dest = out / "submission" / sub.name
         dest.parent.mkdir(exist_ok=True)
         if sub.is_dir():
@@ -224,13 +287,17 @@ def attempt(task: str, model: str, k: int, a: argparse.Namespace) -> dict:
         seeds = Path(a.seeds) if a.seeds else ROOT / "tasks" / task / "tests/dev_seeds.txt"
         result = grade(task, dest, seeds, out)
     else:
-        result = {"reward": 0, "failing_codes": ["NO_SUBMISSION"]}
+        result = {"reward": 0, "failing_codes": ["NO_SUBMISSION"], "run_messages": []}
+    status, valid, detail = classify_run(stats["end"], sub.exists(), result.pop("run_messages", []))
     summary = {
         "task": task,
         "model": model,
         "provider": a.provider,
         "attempt": k,
         "seconds": round(time.time() - t0, 1),
+        "run_status": status,
+        "valid": valid,
+        "status_detail": detail,
         **stats,
         **result,
     }
@@ -245,23 +312,36 @@ def summarise() -> None:
         r = json.loads(p.read_text())
         by.setdefault((r["model"], r["task"]), []).append(r)
     print(
-        "| model | task | attempts | pass rate | pass@k | most common failing codes | mean turns |"
+        "| model | task | valid attempts | pass rate | pass@k | failing codes (grader) "
+        "| run outcomes | mean turns |"
     )
-    print("|---|---|---|---|---|---|---|")
+    print("|---|---|---|---|---|---|---|---|")
     for (model, task), rs in sorted(by.items()):
+        valid = [r for r in rs if r.get("valid", True)]
+        invalid = len(rs) - len(valid)
         counts: dict[str, int] = {}
-        for r in rs:
+        outcomes: dict[str, int] = {}
+        for r in valid:
             for c in r["failing_codes"]:
                 counts[c] = counts.get(c, 0) + 1
+            status = r.get("run_status", "unknown")
+            if status != "completed":
+                outcomes[status] = outcomes.get(status, 0) + 1
         top = (
             ", ".join(f"{c} x{n}" for c, n in sorted(counts.items(), key=lambda x: -x[1])[:3])
             or "-"
         )
-        rate = sum(r["reward"] for r in rs) / len(rs)
-        turns = sum(r["turns"] for r in rs) / len(rs)
-        print(
-            f"| {model} | {task} | {len(rs)} | {rate:.0%} | {int(any(r['reward'] for r in rs))} | {top} | {turns:.0f} |"
-        )
+        out_s = ", ".join(f"{c} x{n}" for c, n in sorted(outcomes.items())) or "-"
+        if invalid:
+            out_s += f" (+{invalid} invalid: api_error, excluded)"
+        n_valid = f"{len(valid)}" + (f" of {len(rs)}" if invalid else "")
+        if valid:
+            rate = f"{sum(r['reward'] for r in valid) / len(valid):.0%}"
+            at_k = str(int(any(r["reward"] for r in valid)))
+            turns = f"{sum(r['turns'] for r in valid) / len(valid):.0f}"
+        else:
+            rate = at_k = turns = "n/a"
+        print(f"| {model} | {task} | {n_valid} | {rate} | {at_k} | {top} | {out_s} | {turns} |")
 
 
 def main() -> int:
@@ -287,7 +367,8 @@ def main() -> int:
         for k in range(1, a.attempts + 1):
             s = attempt(task, a.model, k, a)
             print(
-                f"{task} attempt {k}: reward {s['reward']} {s['failing_codes']} ({s['turns']} turns)"
+                f"{task} attempt {k}: reward {s['reward']} {s['failing_codes']} "
+                f"[{s['run_status']}{'' if s['valid'] else ', INVALID'}] ({s['turns']} turns)"
             )
     return 0
 

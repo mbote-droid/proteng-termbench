@@ -135,6 +135,15 @@ Small local models may not call tools reliably, and free API tiers are rate
 limited (the harness retries with backoff). The harness is for fast
 development; it does not disable the network. Use Harbor for reported scores.
 
+Each attempt gets two labels. The failing codes (`HONESTY`, `RANK`, ...) are the
+grader's scientific verdict. `run_status` says how the run itself ended:
+`completed`, `gave_up_no_tool_call`, `max_turns_no_submission`,
+`submission_timed_out`, `submission_killed`, `submission_crashed` or
+`api_error`. Only `api_error` marks an attempt invalid (the provider failed, so
+the model was never really tested); invalid attempts are left out of the pass
+rate and shown separately in `--summarise`. A submission killed for exceeding the
+task's CPU or time limit still counts as a failure of the model.
+
 ## Scope and limits
 
 The data are synthetic apart from two public PDB structures (`docs/DATA.md`).
