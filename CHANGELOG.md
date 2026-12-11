@@ -5,6 +5,15 @@ All notable changes to this project are recorded here. The format follows
 
 ## Unreleased
 
+### Added
+- Three stress-test tasks: `t07-crystal-lattice-contacts` (scale, skewed
+  periodic cell), `t08-active-assay-campaign` (adaptive experiments with a
+  budget, graded interactively) and `t09-dirty-plate-potency` (undisclosed data
+  faults), each with a generator, grader, reference solution, wrong-method
+  controls and Harbor files.
+- `TaskPlugin.interactive` for tasks whose grader answers the submission between
+  runs; the validation campaign handles them.
+
 ## 0.2.0 (2026-11-28)
 
 DOI: [10.5281/zenodo.24634917](https://doi.org/10.5281/zenodo.24634917)

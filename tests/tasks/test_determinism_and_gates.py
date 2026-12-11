@@ -39,6 +39,9 @@ def test_same_seed_same_inputs(task_id: str, tmp_path: Path) -> None:
 def test_different_seeds_different_inputs(task_id: str, tmp_path: Path) -> None:
     task = registry.get(task_id)
     s1, s2 = dev_seeds(task_id)[:2]
+    if task.interactive:  # the inputs are the same by design; the hidden assay is what differs
+        assert task.make_case(s1) != task.make_case(s2)
+        return
     a, b = tmp_path / "a", tmp_path / "b"
     a.mkdir()
     b.mkdir()
@@ -64,6 +67,9 @@ def test_garbage_files_fail_the_schema_gate(task_id: str, tmp_path: Path) -> Non
         "t04-spr-kinetics": ["fit.json"],
         "t05-qsar-scaffold-hop": ["predictions.csv", "report.json"],
         "t06-inhibitor-mechanism": ["inhibition.json"],
+        "t07-crystal-lattice-contacts": ["report.json"],
+        "t08-active-assay-campaign": ["report.json"],
+        "t09-dirty-plate-potency": ["potency.csv", "report.json"],
     }[task_id]
     for n in names:
         (tmp_path / n).write_text("[]" if n.endswith(".json") else "x,y\n")

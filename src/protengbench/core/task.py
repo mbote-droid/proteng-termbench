@@ -86,6 +86,7 @@ class TaskPlugin(ABC):
     timeout_s: ClassVar[float] = 60.0
     memory_mb: ClassVar[int] = 2048
     extra_env: ClassVar[tuple[tuple[str, str], ...]] = ()
+    interactive: ClassVar[bool] = False  # True: execute() answers the submission between runs
 
     @abstractmethod
     def make_case(self, seed: int) -> Any:

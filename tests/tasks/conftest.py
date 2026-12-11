@@ -16,7 +16,8 @@ import pytest
 import protengbench.tasks  # noqa: F401  (registers the tasks)
 from protengbench.checks.base import Status
 from protengbench.core import registry
-from protengbench.core.seeds import from_hex
+from protengbench.core.runner import LocalRunner
+from protengbench.core.seeds import from_hex, to_hex
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = {
@@ -26,6 +27,9 @@ SCRIPTS = {
     "t04-spr-kinetics": "spr_fit.py",
     "t05-qsar-scaffold-hop": "qsar_model.py",
     "t06-inhibitor-mechanism": "inhibitor_fit.py",
+    "t07-crystal-lattice-contacts": "lattice_contacts.py",
+    "t08-active-assay-campaign": "campaign.py",
+    "t09-dirty-plate-potency": "plate_potency.py",
 }
 _CACHE: dict[tuple[str, int], tuple[Any, Path]] = {}
 _TMP = Path(tempfile.mkdtemp(prefix="proteng-tests-"))
@@ -44,6 +48,16 @@ def reference(task_id: str, seed: int) -> tuple[Any, Path]:
         case = task.make_case(seed)
         base = _TMP / f"{task_id}-{seed:032x}"
         shutil.rmtree(base, ignore_errors=True)  # a crashed earlier attempt leaves this behind
+        if task.interactive:  # the grader answers the submission between runs
+            script = ROOT / "tasks" / task_id / "solution" / SCRIPTS[task_id]
+            base.mkdir(parents=True)
+            result = task.grade_case(script, seed, LocalRunner(), base)
+            if not result.results[0].passed:
+                raise RuntimeError(
+                    f"reference solution for {task_id} failed to run: {result.results[0].message}"
+                )
+            _CACHE[key] = (case, base / f"case-{to_hex(seed)[:12]}" / "output")
+            return _CACHE[key]
         (base / "in").mkdir(parents=True)
         (base / "out").mkdir()
         task.write_inputs(case, base / "in")

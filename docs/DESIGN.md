@@ -1,4 +1,4 @@
-# Design: six tasks along one engineering pipeline
+# Design: nine tasks along one engineering pipeline
 
 The tasks follow the order of a real protein-engineering and early drug
 discovery programme. Each has one realistic scientific trap, and the grader
@@ -132,6 +132,40 @@ mixed), IC50 at a stated substrate concentration, and the Ki converted from
 that IC50 by the correct equation.
 
 Truth: simulation parameters.
+
+## Three stress tests (t07 to t09)
+
+The first six tasks are one-shot analyses of a dataset. These three change what
+is being tested.
+
+**t07-crystal-lattice-contacts: scale and skewed periodicity.** About 240,000
+atoms in 80 molecules fill one cell of a triclinic crystal; the agent counts
+atom contacts between molecules, including across the cell faces. The all-pairs
+distance matrix needs about 460 GB, and a periodic k-d tree given the cell
+lengths raises no error but is only correct for a box with perpendicular sides.
+Truth: an exact count by a k-d tree over the 27 lattice translations, checked
+against an all-pairs count on small systems (`tests/unit/test_new_task_models.py`).
+Tolerances: total within 0.2 percent (covers float32 coordinates), molecule
+pairs with at least 5 contacts exact (one-atom borderline pairs are excluded so
+the answer does not depend on rounding), top three interfaces within 1 percent.
+
+**t08-active-assay-campaign: the data depend on the questions.** The agent
+chooses 24 experiments in four rounds of six against a hidden enzyme assay
+(Arrhenius rise, thermal inactivation cliff, pH bell whose pKa values shift
+with temperature, 10 percent noise). The grader answers between rounds, so the
+task cannot be solved by analysing a fixed table. Graded on the true activity
+at the reported optimum (at least 85 percent of the best), on an interval that
+must contain it without being absurdly wide, and on the predicted value.
+Because success is probabilistic even for a good method, validation reports
+the reference's pass rate on fresh seeds rather than claiming it always passes.
+
+**t09-dirty-plate-potency: undisclosed data faults.** A raw export of eight
+plates carries three of four faults (wrong concentration unit, saturated wells
+exported as the text OVRFLW, swapped control labels, decimal commas) on random
+plates, plus inconsistent variant names. The prompt does not name them. Graded
+on potency accuracy and ranking, and on naming the faulty plates (every real
+one, at most one extra). Each fault is shown to matter by an ablation of the
+reference that skips only that fix (`tests/tasks/test_new_tasks.py`).
 
 ## Calibration
 

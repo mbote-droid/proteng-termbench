@@ -7,7 +7,7 @@ an expert reference and graded by code that checks the answer against planted
 truth and checks that the method was sound.
 
 * [Validation dashboard](dashboard.md): reference and wrong-method pass rates, from the recorded campaigns
-* [Design](DESIGN.md): the six tasks, the traps and the three grading layers
+* [Design](DESIGN.md): the nine tasks, the traps and the three grading layers
 * [Requirements](REQUIREMENTS.md)
 * [Data](DATA.md): sources and licences
 * [Validation report](VALIDATION_REPORT.md): thresholds, flaws found and fixed

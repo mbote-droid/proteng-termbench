@@ -25,6 +25,7 @@ import provenance
 import protengbench.tasks  # noqa: F401
 from protengbench.checks.stats import wilson_interval
 from protengbench.core import registry
+from protengbench.core.runner import LocalRunner
 from protengbench.core.scoring import Status
 from protengbench.core.seeds import new_seed, to_hex
 
@@ -36,23 +37,46 @@ REFERENCES = {
     "t04-spr-kinetics": "spr_fit.py",
     "t05-qsar-scaffold-hop": "qsar_model.py",
     "t06-inhibitor-mechanism": "inhibitor_fit.py",
+    "t07-crystal-lattice-contacts": "lattice_contacts.py",
+    "t08-active-assay-campaign": "campaign.py",
+    "t09-dirty-plate-potency": "plate_potency.py",
 }
-BASELINES = {
-    "t02-stability-design": ("additive_top5", ROOT / "validation/baselines/naive_t02.py"),
-    "t05-qsar-scaffold-hop": (
-        "fingerprint_rf_random_cv",
-        ROOT / "validation/baselines/naive_t05.py",
-    ),
+BASELINES: dict[str, list[tuple[str, Path]]] = {
+    "t02-stability-design": [("additive_top5", ROOT / "validation/baselines/naive_t02.py")],
+    "t05-qsar-scaffold-hop": [
+        ("fingerprint_rf_random_cv", ROOT / "validation/baselines/naive_t05.py")
+    ],
+    "t07-crystal-lattice-contacts": [
+        ("kdtree_orthogonal_box", ROOT / "validation/baselines/naive_t07_orthobox.py"),
+        ("kdtree_no_periodicity", ROOT / "validation/baselines/naive_t07_nopbc.py"),
+    ],
+    "t08-active-assay-campaign": [
+        ("fixed_grid_best_reading", ROOT / "validation/baselines/naive_t08_grid.py"),
+        ("one_factor_at_a_time", ROOT / "validation/baselines/naive_t08_ofat.py"),
+    ],
 }
 N_SCALE = {
     "t04-spr-kinetics": 0.4,
     "t06-inhibitor-mechanism": 0.25,
+    "t08-active-assay-campaign": 0.5,
 }  # these references take about a minute
 
 
 def run_once(task_id: str, script: Path, seed: int) -> dict[str, Any]:
     task = registry.get(task_id)
     case = task.make_case(seed)
+    if task.interactive:  # the grader answers the submission between runs
+        with tempfile.TemporaryDirectory() as tmp:
+            t0 = time.monotonic()
+            res = task.grade_case(script, seed, LocalRunner(), Path(tmp))
+            return {
+                "seed": to_hex(seed),
+                "seconds": round(time.monotonic() - t0, 1),
+                "failed": [r.code for r in res.results if r.status is Status.FAIL],
+                "measured": {
+                    r.code: [r.measured, r.threshold] for r in res.results if r.measured is not None
+                },
+            }
     with tempfile.TemporaryDirectory() as tmp:
         base = Path(tmp)
         (base / "in").mkdir()
@@ -126,8 +150,7 @@ def main() -> None:
         methods: dict[str, Path] = {
             "reference": ROOT / "tasks" / task_id / "solution" / REFERENCES[task_id]
         }
-        if task_id in BASELINES:
-            name, path = BASELINES[task_id]
+        for name, path in BASELINES.get(task_id, []):
             methods[name] = path
         record: dict[str, Any] = {
             "task": task_id,

@@ -1,0 +1,558 @@
+{
+ "methods": {
+  "fixed_grid_best_reading": {
+   "runs": [
+    {
+     "failed": [
+      "REGRET"
+     ],
+     "measured": {
+      "CALIBRATION": [
+       0.27813459281692116,
+       1.0
+      ],
+      "PREDICTION": [
+       0.006662168510995908,
+       0.25
+      ],
+      "REGRET": [
+       0.0628770542968542,
+       0.0
+      ]
+     },
+     "seconds": 0.3,
+     "seed": "8c8b95edaea428dea8aace4d0954e4d2"
+    },
+    {
+     "failed": [
+      "REGRET",
+      "CALIBRATION"
+     ],
+     "measured": {
+      "CALIBRATION": [
+       1.9051299155636912,
+       0.0
+      ],
+      "PREDICTION": [
+       0.17749835037539266,
+       0.25
+      ],
+      "REGRET": [
+       0.0699623891556369,
+       0.0
+      ]
+     },
+     "seconds": 0.2,
+     "seed": "ee97ae631ef4b9ff1164e8d163e7b8d7"
+    },
+    {
+     "failed": [
+      "REGRET"
+     ],
+     "measured": {
+      "CALIBRATION": [
+       0.3200098814987759,
+       1.0
+      ],
+      "PREDICTION": [
+       0.14289243392419992,
+       0.25
+      ],
+      "REGRET": [
+       0.1495631292690024,
+       0.0
+      ]
+     },
+     "seconds": 0.3,
+     "seed": "7e4e0d9e5c70c843e90f9f0cfc196fbf"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "CALIBRATION": [
+       0.28599796097898894,
+       1.0
+      ],
+      "PREDICTION": [
+       0.021421289210675126,
+       0.25
+      ],
+      "REGRET": [
+       -0.012130062591999335,
+       0.0
+      ]
+     },
+     "seconds": 0.2,
+     "seed": "402091ad14f0483255326a5d3b69cbbb"
+    },
+    {
+     "failed": [
+      "CALIBRATION"
+     ],
+     "measured": {
+      "CALIBRATION": [
+       0.02840798167721914,
+       0.0
+      ],
+      "PREDICTION": [
+       0.1306943357574898,
+       0.25
+      ],
+      "REGRET": [
+       -0.10173542981677208,
+       0.0
+      ]
+     },
+     "seconds": 0.2,
+     "seed": "f63e91248d4180d5e8c0d99c29c6332e"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "CALIBRATION": [
+       0.24601834756321325,
+       1.0
+      ],
+      "PREDICTION": [
+       0.12136304441709567,
+       0.25
+      ],
+      "REGRET": [
+       -0.11375868852252058,
+       0.0
+      ]
+     },
+     "seconds": 0.2,
+     "seed": "c4bebd8ad2794b445042928abf6d7111"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "CALIBRATION": [
+       0.31701127257674433,
+       1.0
+      ],
+      "PREDICTION": [
+       0.13218311634551583,
+       0.25
+      ],
+      "REGRET": [
+       -0.086023497171273,
+       0.0
+      ]
+     },
+     "seconds": 0.2,
+     "seed": "50aa5701353885418e896e7401b3457e"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "CALIBRATION": [
+       0.272756554948642,
+       1.0
+      ],
+      "PREDICTION": [
+       0.02586944661199243,
+       0.25
+      ],
+      "REGRET": [
+       -0.07995235274092827,
+       0.0
+      ]
+     },
+     "seconds": 0.2,
+     "seed": "a3aaf3e6d47c4b650b6ddc61ca1a89b5"
+    }
+   ],
+   "summary": {
+    "failures_by_check": {
+     "CALIBRATION": 2,
+     "REGRET": 3
+    },
+    "max_seconds": 0.3,
+    "n": 8,
+    "pass_rate_wilson95": [
+     0.215,
+     0.785
+    ],
+    "passed": 4
+   }
+  },
+  "one_factor_at_a_time": {
+   "runs": [
+    {
+     "failed": [],
+     "measured": {
+      "CALIBRATION": [
+       0.30162582001107263,
+       1.0
+      ],
+      "PREDICTION": [
+       0.07723507146811694,
+       0.25
+      ],
+      "REGRET": [
+       -0.1079339062862491,
+       0.0
+      ]
+     },
+     "seconds": 0.2,
+     "seed": "8c8b95edaea428dea8aace4d0954e4d2"
+    },
+    {
+     "failed": [
+      "CALIBRATION"
+     ],
+     "measured": {
+      "CALIBRATION": [
+       2.2644851311876693,
+       0.0
+      ],
+      "PREDICTION": [
+       0.1762093984104526,
+       0.25
+      ],
+      "REGRET": [
+       -0.1217912486881233,
+       0.0
+      ]
+     },
+     "seconds": 0.2,
+     "seed": "ee97ae631ef4b9ff1164e8d163e7b8d7"
+    },
+    {
+     "failed": [
+      "CALIBRATION"
+     ],
+     "measured": {
+      "CALIBRATION": [
+       2.8735111823504695,
+       0.0
+      ],
+      "PREDICTION": [
+       0.18319553377945186,
+       0.25
+      ],
+      "REGRET": [
+       -0.12804628817649533,
+       0.0
+      ]
+     },
+     "seconds": 0.2,
+     "seed": "7e4e0d9e5c70c843e90f9f0cfc196fbf"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "CALIBRATION": [
+       0.3101260777943478,
+       1.0
+      ],
+      "PREDICTION": [
+       0.10759313497981403,
+       0.25
+      ],
+      "REGRET": [
+       -0.1483900812279353,
+       0.0
+      ]
+     },
+     "seconds": 0.2,
+     "seed": "402091ad14f0483255326a5d3b69cbbb"
+    },
+    {
+     "failed": [
+      "CALIBRATION"
+     ],
+     "measured": {
+      "CALIBRATION": [
+       0.13710331553909327,
+       0.0
+      ],
+      "PREDICTION": [
+       0.15108793612320517,
+       0.25
+      ],
+      "REGRET": [
+       -0.09782506684460901,
+       0.0
+      ]
+     },
+     "seconds": 0.3,
+     "seed": "f63e91248d4180d5e8c0d99c29c6332e"
+    },
+    {
+     "failed": [
+      "REGRET"
+     ],
+     "measured": {
+      "CALIBRATION": [
+       0.31720659984939803,
+       1.0
+      ],
+      "PREDICTION": [
+       0.13288071374785013,
+       0.25
+      ],
+      "REGRET": [
+       0.2697244316877687,
+       0.0
+      ]
+     },
+     "seconds": 0.3,
+     "seed": "c4bebd8ad2794b445042928abf6d7111"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "CALIBRATION": [
+       0.3170126186783292,
+       1.0
+      ],
+      "PREDICTION": [
+       0.13218792385117625,
+       0.25
+      ],
+      "REGRET": [
+       -0.08792733311257783,
+       0.0
+      ]
+     },
+     "seconds": 0.4,
+     "seed": "50aa5701353885418e896e7401b3457e"
+    },
+    {
+     "failed": [
+      "CALIBRATION"
+     ],
+     "measured": {
+      "CALIBRATION": [
+       5.327814725907174,
+       0.0
+      ],
+      "PREDICTION": [
+       0.21527731680984744,
+       0.25
+      ],
+      "REGRET": [
+       -0.07995235274092827,
+       0.0
+      ]
+     },
+     "seconds": 0.3,
+     "seed": "a3aaf3e6d47c4b650b6ddc61ca1a89b5"
+    }
+   ],
+   "summary": {
+    "failures_by_check": {
+     "CALIBRATION": 4,
+     "REGRET": 1
+    },
+    "max_seconds": 0.4,
+    "n": 8,
+    "pass_rate_wilson95": [
+     0.137,
+     0.694
+    ],
+    "passed": 3
+   }
+  },
+  "reference": {
+   "runs": [
+    {
+     "failed": [],
+     "measured": {
+      "CALIBRATION": [
+       0.6039056260282736,
+       1.0
+      ],
+      "PREDICTION": [
+       0.031934568964241856,
+       0.25
+      ],
+      "REGRET": [
+       -0.14646006343525542,
+       0.0
+      ]
+     },
+     "seconds": 15.8,
+     "seed": "8c8b95edaea428dea8aace4d0954e4d2"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "CALIBRATION": [
+       0.5544501451947526,
+       1.0
+      ],
+      "PREDICTION": [
+       0.026556521522527254,
+       0.25
+      ],
+      "REGRET": [
+       -0.14290108657048894,
+       0.0
+      ]
+     },
+     "seconds": 11.6,
+     "seed": "ee97ae631ef4b9ff1164e8d163e7b8d7"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "CALIBRATION": [
+       0.5212058199505332,
+       1.0
+      ],
+      "PREDICTION": [
+       0.07476201357060046,
+       0.25
+      ],
+      "REGRET": [
+       -0.14069847695640803,
+       0.0
+      ]
+     },
+     "seconds": 12.0,
+     "seed": "7e4e0d9e5c70c843e90f9f0cfc196fbf"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "CALIBRATION": [
+       0.586836236625083,
+       1.0
+      ],
+      "PREDICTION": [
+       0.018681841373874936,
+       0.25
+      ],
+      "REGRET": [
+       -0.09779593279901122,
+       0.0
+      ]
+     },
+     "seconds": 12.0,
+     "seed": "402091ad14f0483255326a5d3b69cbbb"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "CALIBRATION": [
+       0.5011988889912349,
+       1.0
+      ],
+      "PREDICTION": [
+       0.03323583067700995,
+       0.25
+      ],
+      "REGRET": [
+       -0.13937726633877934,
+       0.0
+      ]
+     },
+     "seconds": 12.2,
+     "seed": "f63e91248d4180d5e8c0d99c29c6332e"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "CALIBRATION": [
+       0.28874775652221085,
+       1.0
+      ],
+      "PREDICTION": [
+       0.025911202355174644,
+       0.25
+      ],
+      "REGRET": [
+       -0.14571601541960888,
+       0.0
+      ]
+     },
+     "seconds": 11.2,
+     "seed": "c4bebd8ad2794b445042928abf6d7111"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "CALIBRATION": [
+       0.4499045622260055,
+       1.0
+      ],
+      "PREDICTION": [
+       0.006646313586076292,
+       0.25
+      ],
+      "REGRET": [
+       -0.1498694966059454,
+       0.0
+      ]
+     },
+     "seconds": 11.6,
+     "seed": "50aa5701353885418e896e7401b3457e"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "CALIBRATION": [
+       0.6548744068788755,
+       1.0
+      ],
+      "PREDICTION": [
+       0.10646839807067919,
+       0.25
+      ],
+      "REGRET": [
+       -0.14344205182738468,
+       0.0
+      ]
+     },
+     "seconds": 11.2,
+     "seed": "a3aaf3e6d47c4b650b6ddc61ca1a89b5"
+    }
+   ],
+   "summary": {
+    "failures_by_check": {},
+    "max_seconds": 15.8,
+    "n": 8,
+    "pass_rate_wilson95": [
+     0.676,
+     1.0
+    ],
+    "passed": 8
+   }
+  }
+ },
+ "provenance": {
+  "agent_requirements_sha256": "c46d6c06895500d43dce0c821527885eb306a6b7e75d5e5f9fe317ef50b73f54",
+  "argv": [
+   "validation/campaign.py",
+   "--out",
+   "validation/results",
+   "--n",
+   "16",
+   "--tasks",
+   "t07-crystal-lattice-contacts",
+   "t08-active-assay-campaign",
+   "t09-dirty-plate-potency"
+  ],
+  "git": {
+   "commit": "342900613731432b51fec6e54eb86c29d23c9abd",
+   "dirty": true
+  },
+  "octave": null,
+  "packages": {
+   "numpy": "2.5.3",
+   "pint": "0.26.1",
+   "protengbench": "0.2.0",
+   "scipy": "1.18.1"
+  },
+  "platform": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "utc": "2026-12-11T19:23:52Z",
+  "uv_lock_sha256": "b975b4661dab772309e66d373317af9e0243f0e893bfc8c2168a6864242ed7cc"
+ },
+ "task": "t08-active-assay-campaign",
+ "version": "1.0.0"
+}

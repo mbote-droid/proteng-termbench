@@ -1,0 +1,35 @@
+schema_version = "1.3"
+source = "https://github.com/mbote-droid/proteng-termbench"
+artifacts = ["/app/plate_potency.py"]
+
+[task]
+name = "proteng-termbench/t09-dirty-plate-potency"
+authors = [{ name = "Samuel Ngigi Mbote", email = "mbotesamuel9@gmail.com" }]
+description = "Turn a raw, unedited plate-reader export into IC50 values for 24 variants and name the plates with data problems; the problems are not described in the prompt."
+keywords = ["data-cleaning", "dose-response", "plate-reader", "ic50", "quality-control"]
+
+[metadata]
+task_version = "1.0.0"
+domain = "biochemistry / assay data"
+discipline = "computational protein engineering"
+skills = ["data forensics", "unit and locale handling", "censored detector readings", "four-parameter dose-response fitting"]
+numerical_methods = ["control-based normalisation", "replicate-consistency checks", "censoring-aware fitting"]
+difficulty = "hard"
+difficulty_explanation = "Three of four possible faults are planted on random plates and none is announced: a wrong unit, saturated wells exported as text, swapped control labels, or decimal commas, plus inconsistent variant names."
+expected_expert_minutes = 75
+reward = "binary: 1 only if every check passes on every hidden case"
+
+[agent]
+timeout_sec = 3600.0
+network_mode = "no-network"
+
+[verifier]
+timeout_sec = 1800.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[environment]
+cpus = 1
+memory_mb = 4096
+storage_mb = 4096
+workdir = "/app"

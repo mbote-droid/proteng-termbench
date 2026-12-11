@@ -6,7 +6,7 @@ import pytest
 from conftest import SCRIPTS, dev_seeds, failed, reference
 
 pytestmark = pytest.mark.slow
-N_SEEDS = {"t06-inhibitor-mechanism": 1, "t04-spr-kinetics": 2}
+N_SEEDS = {"t06-inhibitor-mechanism": 1, "t04-spr-kinetics": 2, "t08-active-assay-campaign": 2}
 
 
 @pytest.mark.parametrize("task_id", sorted(SCRIPTS))

@@ -1,0 +1,10 @@
+{
+  "a_A": 95.64,
+  "b_A": 94.76,
+  "c_A": 104.41,
+  "alpha_deg": 100.75,
+  "beta_deg": 81.86,
+  "gamma_deg": 81.2,
+  "contact_cutoff_A": 4.5,
+  "note": "each molecule is whole, with its centre inside the cell"
+}

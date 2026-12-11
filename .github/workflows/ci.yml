@@ -56,6 +56,9 @@ jobs:
           - {task: t01-model-triage, submission: tasks/t01-model-triage/solution/triage.py}
           - {task: t03-md-switch-kinetics, submission: tasks/t03-md-switch-kinetics/solution/switch_analysis.py}
           - {task: t05-qsar-scaffold-hop, submission: tasks/t05-qsar-scaffold-hop/solution/qsar_model.py}
+          - {task: t07-crystal-lattice-contacts, submission: tasks/t07-crystal-lattice-contacts/solution/lattice_contacts.py}
+          - {task: t08-active-assay-campaign, submission: tasks/t08-active-assay-campaign/solution/campaign.py}
+          - {task: t09-dirty-plate-potency, submission: tasks/t09-dirty-plate-potency/solution/plate_potency.py}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
