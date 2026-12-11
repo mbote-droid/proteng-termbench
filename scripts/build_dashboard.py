@@ -25,6 +25,9 @@ STAGE = {
     "t04-spr-kinetics": "kinetics",
     "t05-qsar-scaffold-hop": "drug discovery",
     "t06-inhibitor-mechanism": "pharmacology",
+    "t07-crystal-lattice-contacts": "structural bioinformatics",
+    "t08-active-assay-campaign": "assay development",
+    "t09-dirty-plate-potency": "assay data quality",
 }
 
 

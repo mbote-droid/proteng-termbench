@@ -15,7 +15,7 @@ reject realistic mistakes for the right reason, and resist shortcuts.
 
 | ID | Requirement | Verified by |
 |---|---|---|
-| FR-1 | The suite holds six tasks covering structure assessment, design, dynamics, binding kinetics, drug-discovery modelling and inhibitor pharmacology | `tests/unit/test_task_layout.py` |
+| FR-1 | The suite holds nine tasks covering structure assessment, design, dynamics, binding kinetics, drug-discovery modelling, inhibitor pharmacology, crystal-lattice scale, adaptive experimental design and dirty assay data | `tests/unit/test_task_layout.py` |
 | FR-2 | Every task is generated from a 128-bit hidden seed; the same seed always yields the same data, truth and verdict | `tests/tasks/test_determinism_and_gates.py` |
 | FR-3 | Every task ships an expert reference solution that passes on all hidden seeds | `tests/tasks/test_references.py`, validation campaign |
 | FR-4 | Every task has at least four realistic wrong solutions, each failing with a named check code | `tests/tasks/test_negative_controls.py`, validation campaign |

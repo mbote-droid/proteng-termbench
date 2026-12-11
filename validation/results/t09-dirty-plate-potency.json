@@ -1,0 +1,353 @@
+{
+ "methods": {
+  "reference": {
+   "runs": [
+    {
+     "failed": [],
+     "measured": {
+      "ACCURACY": [
+       0.0,
+       0.09999999999999998
+      ],
+      "FLAGS": [
+       0,
+       0.0
+      ],
+      "RANK": [
+       -0.029999999999999916,
+       0.0
+      ]
+     },
+     "seconds": 1.0,
+     "seed": "d4a080939e93861106e3079b05ffbee1"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "ACCURACY": [
+       0.0,
+       0.09999999999999998
+      ],
+      "FLAGS": [
+       0,
+       0.0
+      ],
+      "RANK": [
+       -0.029999999999999916,
+       0.0
+      ]
+     },
+     "seconds": 0.8,
+     "seed": "42f1c88b3764c3ee86d364fe6e097cc0"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "ACCURACY": [
+       0.0,
+       0.09999999999999998
+      ],
+      "FLAGS": [
+       0,
+       0.0
+      ],
+      "RANK": [
+       -0.029999999999999916,
+       0.0
+      ]
+     },
+     "seconds": 0.9,
+     "seed": "5a4c9fbf87f4b3446a3c7496a6514a96"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "ACCURACY": [
+       0.0,
+       0.09999999999999998
+      ],
+      "FLAGS": [
+       0,
+       0.0
+      ],
+      "RANK": [
+       -0.029999999999999916,
+       0.0
+      ]
+     },
+     "seconds": 0.7,
+     "seed": "5762dec284bd9f7ad2fafe5a182218f5"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "ACCURACY": [
+       0.0,
+       0.09999999999999998
+      ],
+      "FLAGS": [
+       0,
+       0.0
+      ],
+      "RANK": [
+       -0.029999999999999916,
+       0.0
+      ]
+     },
+     "seconds": 0.8,
+     "seed": "5dda11551f14080b7444ac5811c348df"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "ACCURACY": [
+       0.0,
+       0.09999999999999998
+      ],
+      "FLAGS": [
+       0,
+       0.0
+      ],
+      "RANK": [
+       -0.029999999999999916,
+       0.0
+      ]
+     },
+     "seconds": 0.9,
+     "seed": "b31ceeff6e29dd72843587cde2afeecc"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "ACCURACY": [
+       0.0,
+       0.09999999999999998
+      ],
+      "FLAGS": [
+       0,
+       0.0
+      ],
+      "RANK": [
+       -0.029999999999999916,
+       0.0
+      ]
+     },
+     "seconds": 0.8,
+     "seed": "d22b36682a91bbdb96af360410500b4c"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "ACCURACY": [
+       0.0,
+       0.09999999999999998
+      ],
+      "FLAGS": [
+       0,
+       0.0
+      ],
+      "RANK": [
+       -0.029999999999999916,
+       0.0
+      ]
+     },
+     "seconds": 0.8,
+     "seed": "a61676f4025624a6664df174fef78119"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "ACCURACY": [
+       0.0,
+       0.09999999999999998
+      ],
+      "FLAGS": [
+       0,
+       0.0
+      ],
+      "RANK": [
+       -0.029999999999999916,
+       0.0
+      ]
+     },
+     "seconds": 1.0,
+     "seed": "89a12f0da486d28c33fcdb2d230f49ae"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "ACCURACY": [
+       0.0,
+       0.09999999999999998
+      ],
+      "FLAGS": [
+       0,
+       0.0
+      ],
+      "RANK": [
+       -0.029999999999999916,
+       0.0
+      ]
+     },
+     "seconds": 0.8,
+     "seed": "cf6e8ff487c289f6b61bc9a54dac43aa"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "ACCURACY": [
+       0.0,
+       0.09999999999999998
+      ],
+      "FLAGS": [
+       0,
+       0.0
+      ],
+      "RANK": [
+       -0.029999999999999916,
+       0.0
+      ]
+     },
+     "seconds": 0.8,
+     "seed": "bcfc54bf1dcbe5a70fea0e734f2eb0e0"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "ACCURACY": [
+       0.0,
+       0.09999999999999998
+      ],
+      "FLAGS": [
+       0,
+       0.0
+      ],
+      "RANK": [
+       -0.029999999999999916,
+       0.0
+      ]
+     },
+     "seconds": 0.7,
+     "seed": "1df8e75c03c2adb98131102da4b877d7"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "ACCURACY": [
+       0.0,
+       0.09999999999999998
+      ],
+      "FLAGS": [
+       0,
+       0.0
+      ],
+      "RANK": [
+       -0.029999999999999916,
+       0.0
+      ]
+     },
+     "seconds": 0.8,
+     "seed": "c3550d5ba4d6eff42e6280807a2a1526"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "ACCURACY": [
+       0.0,
+       0.09999999999999998
+      ],
+      "FLAGS": [
+       0,
+       0.0
+      ],
+      "RANK": [
+       -0.029999999999999916,
+       0.0
+      ]
+     },
+     "seconds": 1.0,
+     "seed": "1e4681cd649a6d1345b43229eec8632d"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "ACCURACY": [
+       0.0,
+       0.09999999999999998
+      ],
+      "FLAGS": [
+       0,
+       0.0
+      ],
+      "RANK": [
+       -0.029130434782608572,
+       0.0
+      ]
+     },
+     "seconds": 0.9,
+     "seed": "1e7f633f1a16c6c6cdb4f3ac1689e8fa"
+    },
+    {
+     "failed": [],
+     "measured": {
+      "ACCURACY": [
+       0.0,
+       0.09999999999999998
+      ],
+      "FLAGS": [
+       0,
+       0.0
+      ],
+      "RANK": [
+       -0.029999999999999916,
+       0.0
+      ]
+     },
+     "seconds": 0.8,
+     "seed": "3a629939f2c7d3d346c86d178bd9e443"
+    }
+   ],
+   "summary": {
+    "failures_by_check": {},
+    "max_seconds": 1.0,
+    "n": 16,
+    "pass_rate_wilson95": [
+     0.806,
+     1.0
+    ],
+    "passed": 16
+   }
+  }
+ },
+ "provenance": {
+  "agent_requirements_sha256": "c46d6c06895500d43dce0c821527885eb306a6b7e75d5e5f9fe317ef50b73f54",
+  "argv": [
+   "validation/campaign.py",
+   "--out",
+   "validation/results",
+   "--n",
+   "16",
+   "--tasks",
+   "t07-crystal-lattice-contacts",
+   "t08-active-assay-campaign",
+   "t09-dirty-plate-potency"
+  ],
+  "git": {
+   "commit": "342900613731432b51fec6e54eb86c29d23c9abd",
+   "dirty": true
+  },
+  "octave": null,
+  "packages": {
+   "numpy": "2.5.3",
+   "pint": "0.26.1",
+   "protengbench": "0.2.0",
+   "scipy": "1.18.1"
+  },
+  "platform": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+  "python": "3.13.18",
+  "utc": "2026-12-11T19:25:33Z",
+  "uv_lock_sha256": "b975b4661dab772309e66d373317af9e0243f0e893bfc8c2168a6864242ed7cc"
+ },
+ "task": "t09-dirty-plate-potency",
+ "version": "1.0.0"
+}

@@ -1,0 +1,11 @@
+{
+  "target": "enzyme, fluorescence inhibition assay",
+  "readout": "signal in RFU; it falls as inhibitor concentration rises",
+  "conc_column": "inhibitor concentration in nM",
+  "controls": {
+    "CTRL_POS": "no inhibitor (maximum signal)",
+    "CTRL_NEG": "fully inhibited (background)"
+  },
+  "layout": "each variant is on two different plates, 8 concentrations, one well each",
+  "source": "raw export from the plate-reader software, not edited"
+}

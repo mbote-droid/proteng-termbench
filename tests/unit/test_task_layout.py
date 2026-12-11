@@ -1,4 +1,4 @@
-"""FR-1: the suite holds six tasks and each ships everything a Harbor-style task needs."""
+"""FR-1: the suite holds nine tasks and each ships everything a Harbor-style task needs."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 TASKS = sorted(registry.task_ids())
 
 
-def test_six_tasks_cover_the_domains() -> None:
+def test_nine_tasks_cover_the_domains() -> None:
     assert TASKS == [
         "t01-model-triage",
         "t02-stability-design",
@@ -23,6 +23,9 @@ def test_six_tasks_cover_the_domains() -> None:
         "t04-spr-kinetics",
         "t05-qsar-scaffold-hop",
         "t06-inhibitor-mechanism",
+        "t07-crystal-lattice-contacts",
+        "t08-active-assay-campaign",
+        "t09-dirty-plate-potency",
     ]
 
 

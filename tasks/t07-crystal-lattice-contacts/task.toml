@@ -1,0 +1,35 @@
+schema_version = "1.3"
+source = "https://github.com/mbote-droid/proteng-termbench"
+artifacts = ["/app/lattice_contacts.py"]
+
+[task]
+name = "proteng-termbench/t07-crystal-lattice-contacts"
+authors = [{ name = "Samuel Ngigi Mbote", email = "mbotesamuel9@gmail.com" }]
+description = "Count the contacts between molecules in a triclinic crystal of about 240,000 atoms, including contacts across the cell faces, and name the largest interfaces; graded against the exact lattice count."
+keywords = ["crystallography", "periodic-boundary-conditions", "spatial-indexing", "interfaces", "scalability"]
+
+[metadata]
+task_version = "1.0.0"
+domain = "structural bioinformatics"
+discipline = "computational protein engineering"
+skills = ["spatial indexing", "crystallographic cell geometry", "periodic images", "memory-aware numerics"]
+numerical_methods = ["k-d tree neighbour search", "lattice translations of a triclinic cell", "per-interface contact counting"]
+difficulty = "hard"
+difficulty_explanation = "The all-pairs distance matrix does not fit in memory or time, and a periodic k-d tree with the cell lengths silently gives wrong distances in a skewed cell."
+expected_expert_minutes = 60
+reward = "binary: 1 only if every check passes on every hidden case"
+
+[agent]
+timeout_sec = 3600.0
+network_mode = "no-network"
+
+[verifier]
+timeout_sec = 1800.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[environment]
+cpus = 1
+memory_mb = 4096
+storage_mb = 4096
+workdir = "/app"

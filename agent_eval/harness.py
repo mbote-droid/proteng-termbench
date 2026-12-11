@@ -70,6 +70,9 @@ SUBMISSION = {  # task -> submission path inside /app
     "t04-spr-kinetics": "spr_fit.py",
     "t05-qsar-scaffold-hop": "qsar_model.py",
     "t06-inhibitor-mechanism": "inhibitor_fit.py",
+    "t07-crystal-lattice-contacts": "lattice_contacts.py",
+    "t08-active-assay-campaign": "campaign.py",
+    "t09-dirty-plate-potency": "plate_potency.py",
 }
 
 SYSTEM = (

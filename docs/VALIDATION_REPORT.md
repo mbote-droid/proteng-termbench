@@ -18,6 +18,13 @@ subprocess, single-threaded, exactly as the grader runs it.
 | t05-qsar-scaffold-hop | reference | 30/30 | 0.886 to 1.000 | none |
 | t05-qsar-scaffold-hop | fingerprint random forest, random-split claim | 0/30 | 0.000 to 0.114 | DEDUP 30, HONESTY 29, RANK 3, SELECTION 2 |
 | t06-inhibitor-mechanism | reference | 7/7 | 0.646 to 1.000 | none |
+| t07-crystal-lattice-contacts | reference | 16/16 | 0.806 to 1.000 | none |
+| t07-crystal-lattice-contacts | kdtree_no_periodicity | 0/16 | 0.000 to 0.194 | TOTAL 16, PAIRS 16, INTERFACES 11 |
+| t07-crystal-lattice-contacts | kdtree_orthogonal_box | 0/16 | 0.000 to 0.194 | INTERFACES 16, TOTAL 16, PAIRS 14 |
+| t08-active-assay-campaign | reference | 8/8 | 0.676 to 1.000 | none |
+| t08-active-assay-campaign | fixed_grid_best_reading | 4/8 | 0.215 to 0.785 | REGRET 3, CALIBRATION 2 |
+| t08-active-assay-campaign | one_factor_at_a_time | 3/8 | 0.137 to 0.694 | CALIBRATION 4, REGRET 1 |
+| t09-dirty-plate-potency | reference | 16/16 | 0.806 to 1.000 | none |
 <!-- results:end -->
 
 The slow tasks (t04, t06) were run on fewer seeds because the reference fits
@@ -44,6 +51,29 @@ Reference run time: at most 2.5 s (t01), 1.6 s (t02), 3.3 s (t03), 16.5 s
 * **t06 and t04.** Tolerances follow the Fisher standard error the design
   allows (t04) and the identifiability of the quantity (t06, `KI_TOL_TIGHT`
   for tight binding).
+
+* **t07.** Both wrong methods (a periodic k-d tree with the cell lengths as the
+  box; a k-d tree with no periodicity) failed the total on every run; the
+  periodic-box method over-counts by a large factor because wrapping whole
+  molecules back into the box overlaps them. The truth is checked against an
+  all-pairs count on small systems (`tests/unit/test_new_task_models.py`).
+* **t08.** This task separates less cleanly than the others, and that is
+  stated here on purpose. On fresh seeds a fixed grid passed 4 of 8 and
+  one-factor-at-a-time 3 of 8 (a larger earlier run, 60 seeds each, gave about
+  half), so one wrong method passes about half of the individual cases. The
+  reward needs every hidden case, so a wrong method passes the whole task with
+  small probability (roughly 0.5 to the power of the number of cases), but a
+  single-case comparison is weak evidence. The reference passed 8 of 8 here and
+  29 of 30 in an earlier run on fresh seeds (the miss reached 81 percent of the
+  best activity, the cutoff is 85); because success depends on noisy
+  experiments, a correct method can miss on an unlucky seed, and the dev seeds
+  were screened so that the reference passes them.
+* **t09.** Each of the four planted faults is shown to matter by removing only
+  its fix from the reference and checking that accuracy or ranking fails
+  (`tests/tasks/test_new_tasks.py`). The reference passed 36 of 36 fresh seeds
+  across two runs. A first version of the saturation fault was too mild: the
+  naive handling still gave correct potencies after averaging the two
+  replicates, so the plate gain was raised.
 
 ## Flaws the campaign found, and what changed
 

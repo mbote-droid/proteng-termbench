@@ -1,0 +1,7 @@
+{
+  "ph_range": [4.0, 10.0],
+  "temp_C_range": [15.0, 70.0],
+  "rounds": 4,
+  "experiments_per_round": 6,
+  "activity": "arbitrary units; larger is better; each reading is noisy"
+}

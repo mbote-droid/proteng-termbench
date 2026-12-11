@@ -24,6 +24,9 @@ wrong methods fail, and each failure names the check that caught it.
 | `t04-spr-kinetics` | kinetics | kon, koff, KD with honest error bars, and which binding model | mass transport, drift, bulk shift, two kinds of ligand |
 | `t05-qsar-scaffold-hop` | drug discovery | rank compounds from chemical series never seen in training, and say how good the model really is | duplicates and salts; a random split overstates performance on a new series |
 | `t06-inhibitor-mechanism` | pharmacology | mechanism of inhibition and Ki | substrate depletion; tight binding; IC50 to Ki by the wrong equation |
+| `t07-crystal-lattice-contacts` | structural bioinformatics | contacts between 80 molecules in a skewed crystal cell, including across the faces | the all-pairs matrix does not fit; a periodic k-d tree with the cell lengths is silently wrong |
+| `t08-active-assay-campaign` | assay development | best pH and temperature from 24 adaptively chosen noisy experiments, with an honest interval | a fixed screen misses the thermal cliff; the optimum pH moves with temperature; the best reading is biased upward |
+| `t09-dirty-plate-potency` | assay data quality | IC50 of 24 variants from a raw plate export, and which plates were faulty | undisclosed faults: wrong unit, saturated wells as text, swapped controls, decimal commas |
 
 Reward is binary: a submission passes a task only if it passes every check on
 every hidden case. Diagnostics list which checks failed.
@@ -149,8 +152,8 @@ task's CPU or time limit still counts as a failure of the model.
 The data are synthetic apart from two public PDB structures (`docs/DATA.md`).
 Passing a task shows that a method avoids the named trap and is
 quantitatively right on that generator; it does not show that the method would
-rank real compounds or predict real stability. Six tasks cover one pipeline,
-not the field. The container images and Harbor runs are defined (`docker/`,
+rank real compounds or predict real stability. Nine tasks cover one pipeline
+and three stress tests, not the field. The container images and Harbor runs are defined (`docker/`,
 `.github/workflows/images.yml`) but were not built where this was developed (no
 container runtime); the sandbox configuration was exercised directly instead,
 and CI builds and runs the images.
