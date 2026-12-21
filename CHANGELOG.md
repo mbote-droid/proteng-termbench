@@ -6,6 +6,12 @@ All notable changes to this project are recorded here. The format follows
 ## Unreleased
 
 ### Added
+- `agent_eval` records the model that actually answered each call
+  (`served_models` in `summary.json`), warns when it differs from the requested
+  name, and shows it in `--summarise`. Needed because the Gemini API answered
+  `gemini-2.5-flash` with `gemini-3.5-flash-lite`.
+- OpenAI-compatible provider (`openrouter`, `groq`, `openai-compatible`) for
+  larger open models that do not fit on a laptop.
 - Three stress-test tasks: `t07-crystal-lattice-contacts` (scale, skewed
   periodic cell), `t08-active-assay-campaign` (adaptive experiments with a
   budget, graded interactively) and `t09-dirty-plate-potency` (undisclosed data

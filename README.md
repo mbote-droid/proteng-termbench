@@ -119,7 +119,8 @@ with the network off. `docker/` holds the hash-pinned base images.
 
 The harness drives a model through one `bash` tool in a sandboxed workspace and
 grades what it leaves behind with the real grader. It works with a local
-Ollama model (no key), Gemini's free tier, or Anthropic:
+Ollama model (no key), Gemini's free tier, Anthropic, or any OpenAI-compatible
+service such as OpenRouter or Groq:
 
 ```bash
 # local: ollama serve && ollama pull qwen2.5-coder:7b
@@ -130,6 +131,12 @@ uv run python agent_eval/harness.py --provider ollama --model qwen2.5-coder:7b \
 export GEMINI_API_KEY=...
 uv run python agent_eval/harness.py --provider gemini --model gemini-2.5-flash \
     --task t05-qsar-scaffold-hop --attempts 3
+
+# OpenRouter or Groq (free models carry a ":free" suffix on OpenRouter)
+export OPENROUTER_API_KEY=...
+uv run python agent_eval/harness.py --provider openrouter \
+    --model meta-llama/llama-3.3-70b-instruct:free --task t05-qsar-scaffold-hop --attempts 3
+# any other service: --provider openai-compatible --base-url URL --api-key-env NAME
 
 uv run python agent_eval/harness.py --summarise
 ```
@@ -146,6 +153,12 @@ grader's scientific verdict. `run_status` says how the run itself ended:
 the model was never really tested); invalid attempts are left out of the pass
 rate and shown separately in `--summarise`. A submission killed for exceeding the
 task's CPU or time limit still counts as a failure of the model.
+
+Every reply carries the model name the service reports, stored in the transcript
+and as `served_models` in `summary.json`. A service can answer a retired model
+name with a different model; the harness prints a warning when that happens and
+`--summarise` shows the model that actually answered. Check this before
+reporting a result under the requested name.
 
 ## Scope and limits
 

@@ -194,6 +194,7 @@ def agent_loop(client: Any, instruction: str, app: Path, log: Any, a: argparse.N
     messages: list[dict[str, Any]] = [{"role": "user", "text": instruction}]
     usage = {"input_tokens": 0, "output_tokens": 0}
     turns, stop, end, error = 0, "max_turns", "max_turns", ""
+    served: set[str] = set()
     while turns < a.max_turns:
         turns += 1
         try:
@@ -202,6 +203,14 @@ def agent_loop(client: Any, instruction: str, app: Path, log: Any, a: argparse.N
             stop, end, error = "api_error", "api_error", str(exc)[:500]
             log.write(json.dumps({"turn": turns, "role": "error", "error": error}) + "\n")
             break
+        name = reply.get("served_model", "")
+        if name and name not in served:
+            served.add(name)
+            if not providers.same_model(a.model, name):
+                print(
+                    f"warning: asked for {a.model!r} but the service answered as {name!r}",
+                    file=sys.stderr,
+                )
         usage["input_tokens"] += reply["input_tokens"]
         usage["output_tokens"] += reply["output_tokens"]
         messages.append({"role": "assistant", "text": reply["text"], "calls": reply["calls"]})
@@ -219,7 +228,15 @@ def agent_loop(client: Any, instruction: str, app: Path, log: Any, a: argparse.N
                 + "\n"
             )
         log.flush()
-    return {"turns": turns, "stop": stop, "end": end, "error": error, **usage}
+    return {
+        "turns": turns,
+        "stop": stop,
+        "end": end,
+        "error": error,
+        "served_models": sorted(served),
+        "model_matches": all(providers.same_model(a.model, n) for n in served),
+        **usage,
+    }
 
 
 def grade(task: str, submission: Path, seeds: Path, out: Path) -> dict:
@@ -271,7 +288,14 @@ def attempt(task: str, model: str, k: int, a: argparse.Namespace) -> dict:
     with (out / "transcript.jsonl").open("w") as log:
         log.write(json.dumps({"role": "user", "content": instruction}) + "\n")
         client = providers.make(
-            a.provider, model, SYSTEM, BASH_TOOL, num_ctx=a.num_ctx, timeout=a.request_timeout
+            a.provider,
+            model,
+            SYSTEM,
+            BASH_TOOL,
+            num_ctx=a.num_ctx,
+            timeout=a.request_timeout,
+            base_url=a.base_url,
+            key_env=a.api_key_env,
         )
         stats = agent_loop(client, instruction, app, log, a)
     sub = app / SUBMISSION[task]
@@ -319,6 +343,7 @@ def summarise() -> None:
         "| run outcomes | mean turns |"
     )
     print("|---|---|---|---|---|---|---|---|")
+    mismatches: set[str] = set()
     for (model, task), rs in sorted(by.items()):
         valid = [r for r in rs if r.get("valid", True)]
         invalid = len(rs) - len(valid)
@@ -338,19 +363,39 @@ def summarise() -> None:
         if invalid:
             out_s += f" (+{invalid} invalid: api_error, excluded)"
         n_valid = f"{len(valid)}" + (f" of {len(rs)}" if invalid else "")
+        label = model
+        if any(not r.get("model_matches", True) for r in rs):
+            answered = sorted({n for r in rs for n in r.get("served_models", [])})
+            label = f"{model} (answered as {', '.join(answered)})"
+            mismatches.add(model)
         if valid:
             rate = f"{sum(r['reward'] for r in valid) / len(valid):.0%}"
             at_k = str(int(any(r["reward"] for r in valid)))
             turns = f"{sum(r['turns'] for r in valid) / len(valid):.0f}"
         else:
             rate = at_k = turns = "n/a"
-        print(f"| {model} | {task} | {n_valid} | {rate} | {at_k} | {top} | {out_s} | {turns} |")
+        print(f"| {label} | {task} | {n_valid} | {rate} | {at_k} | {top} | {out_s} | {turns} |")
+    if mismatches:
+        print(
+            "\nNote: for "
+            + ", ".join(sorted(mismatches))
+            + " the service reported a different model than the one requested. "
+            "Treat those rows as results for the model named in brackets."
+        )
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--task", action="append", choices=sorted(SUBMISSION))
-    ap.add_argument("--provider", choices=["ollama", "gemini", "anthropic"], default="ollama")
+    ap.add_argument(
+        "--provider",
+        choices=["ollama", "gemini", "anthropic", "openrouter", "groq", "openai-compatible"],
+        default="ollama",
+    )
+    ap.add_argument("--base-url", default="", help="override the endpoint (OpenAI-compatible only)")
+    ap.add_argument(
+        "--api-key-env", default="", help="name of the environment variable with the key"
+    )
     ap.add_argument("--model")
     ap.add_argument("--num-ctx", type=int, default=16384, help="Ollama context window (tokens)")
     ap.add_argument("--request-timeout", type=float, default=600.0)
