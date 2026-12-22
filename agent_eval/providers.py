@@ -1,4 +1,5 @@
-"""Model back ends for the evaluation harness: Ollama (local), Gemini (free tier), Anthropic.
+"""Model back ends for the evaluation harness: Ollama (local), Gemini (free tier), Anthropic,
+and any OpenAI-compatible service (OpenRouter, Groq and similar).
 
 Every back end takes the same neutral conversation and returns the same reply, so the
 agent loop does not know which model it is driving. Only the standard library is used
@@ -8,11 +9,17 @@ Neutral conversation: a list of dicts
     {"role": "user", "text": str}
     {"role": "assistant", "text": str, "calls": [{"id", "name", "args"}]}
     {"role": "tool", "id": str, "name": str, "output": str}
-Reply: {"text": str, "calls": [...], "input_tokens": int, "output_tokens": int, "stop": str}
+Reply: {"text": str, "calls": [...], "input_tokens": int, "output_tokens": int, "stop": str,
+        "served_model": str}
+
+`served_model` is the model name the service reports in its own response. It can differ from
+the name that was requested (a service may redirect a retired name to another model), so the
+harness records it for every turn and flags a mismatch.
 
 Keys are read from the environment and never written to disk:
     GEMINI_API_KEY    (Google AI Studio free key)
     ANTHROPIC_API_KEY
+    OPENROUTER_API_KEY, GROQ_API_KEY (or the variable named by --api-key-env)
 Ollama needs no key; the host defaults to http://localhost:11434 (override with OLLAMA_HOST).
 """
 
@@ -23,7 +30,7 @@ import os
 import time
 import urllib.error
 import urllib.request
-from typing import Any
+from typing import Any, ClassVar
 
 Reply = dict[str, Any]
 Messages = list[dict[str, Any]]
@@ -108,6 +115,7 @@ class Ollama:
             "input_tokens": int(resp.get("prompt_eval_count", 0)),
             "output_tokens": int(resp.get("eval_count", 0)),
             "stop": str(resp.get("done_reason", "stop")),
+            "served_model": str(resp.get("model", "")),
         }
 
 
@@ -180,6 +188,7 @@ class Gemini:
             "input_tokens": int(use.get("promptTokenCount", 0)),
             "output_tokens": int(use.get("candidatesTokenCount", 0)),
             "stop": str(cands[0].get("finishReason", "STOP")) if cands else "NO_CANDIDATE",
+            "served_model": str(resp.get("modelVersion", "")),
         }
 
 
@@ -240,11 +249,112 @@ class Anthropic:
             "input_tokens": resp.usage.input_tokens,
             "output_tokens": resp.usage.output_tokens,
             "stop": resp.stop_reason or "end_turn",
+            "served_model": str(getattr(resp, "model", "")),
         }
 
 
+class OpenAICompat:
+    """Any service that speaks the OpenAI chat-completions protocol with tool calls."""
+
+    PRESETS: ClassVar[dict[str, tuple[str, str]]] = {
+        "openrouter": ("https://openrouter.ai/api/v1", "OPENROUTER_API_KEY"),
+        "groq": ("https://api.groq.com/openai/v1", "GROQ_API_KEY"),
+    }
+
+    def __init__(
+        self,
+        model: str,
+        system: str,
+        tool: dict[str, Any],
+        timeout: float,
+        base_url: str,
+        key_env: str,
+    ) -> None:
+        self.model, self.system, self.tool, self.timeout = model, system, tool, timeout
+        self.base_url = base_url.rstrip("/")
+        self.key = os.environ.get(key_env)
+        if not self.key:
+            raise SystemExit(f"set {key_env} in the environment (it is never written to disk)")
+
+    def step(self, messages: Messages, max_tokens: int) -> Reply:
+        wire: list[dict[str, Any]] = [{"role": "system", "content": self.system}]
+        for m in messages:
+            if m["role"] == "user":
+                wire.append({"role": "user", "content": m["text"]})
+            elif m["role"] == "assistant":
+                entry: dict[str, Any] = {"role": "assistant", "content": m["text"] or None}
+                if m["calls"]:
+                    entry["tool_calls"] = [
+                        {
+                            "id": c["id"],
+                            "type": "function",
+                            "function": {"name": c["name"], "arguments": json.dumps(c["args"])},
+                        }
+                        for c in m["calls"]
+                    ]
+                wire.append(entry)
+            else:
+                wire.append({"role": "tool", "tool_call_id": m["id"], "content": m["output"]})
+        body = {
+            "model": self.model,
+            "messages": wire,
+            "tools": [{"type": "function", "function": self.tool}],
+            "max_tokens": max_tokens,
+            "temperature": 0.2,
+        }
+        resp = _post(
+            f"{self.base_url}/chat/completions",
+            body,
+            {"Authorization": f"Bearer {self.key}"},
+            self.timeout,
+        )
+        choices = resp.get("choices") or []
+        msg = choices[0].get("message", {}) if choices else {}
+        calls = []
+        for i, c in enumerate(msg.get("tool_calls") or []):
+            raw = c.get("function", {}).get("arguments") or "{}"
+            try:
+                args = json.loads(raw) if isinstance(raw, str) else dict(raw)
+            except (ValueError, TypeError):  # malformed arguments: the model's error, not ours
+                args = {}
+            calls.append(
+                {"id": c.get("id") or f"call{i}", "name": c["function"]["name"], "args": args}
+            )
+        use = resp.get("usage") or {}
+        return {
+            "text": msg.get("content") or "",
+            "calls": calls,
+            "input_tokens": int(use.get("prompt_tokens", 0)),
+            "output_tokens": int(use.get("completion_tokens", 0)),
+            "stop": str(choices[0].get("finish_reason", "stop")) if choices else "NO_CHOICE",
+            "served_model": str(resp.get("model", "")),
+        }
+
+
+def same_model(requested: str, served: str) -> bool:
+    """True when the service answered with the model that was asked for.
+
+    A dated or suffixed name (for example `qwen/qwen-2.5-72b-instruct-20240919` for a request of
+    `qwen/qwen-2.5-72b-instruct`) counts as the same model; a different model name does not.
+    An empty `served` means the service did not report one, which is not a mismatch.
+    """
+    if not served:
+        return True
+    a = requested.removeprefix("models/").split(":free")[0]
+    b = served.removeprefix("models/").split(":free")[0]
+    return a == b or b.startswith(a + "-") or a.startswith(b + "-")
+
+
 def make(
-    provider: str, model: str, system: str, tool: dict[str, Any], *, num_ctx: int, timeout: float
+    provider: str,
+    model: str,
+    system: str,
+    tool: dict[str, Any],
+    *,
+    num_ctx: int,
+    timeout: float,
+    base_url: str = "",
+    key_env: str = "",
 ) -> Any:
     if provider == "ollama":
         return Ollama(model, system, tool, num_ctx, timeout)
@@ -252,4 +362,11 @@ def make(
         return Gemini(model, system, tool, timeout)
     if provider == "anthropic":
         return Anthropic(model, system, tool)
+    if provider in OpenAICompat.PRESETS:
+        url, env = OpenAICompat.PRESETS[provider]
+        return OpenAICompat(model, system, tool, timeout, base_url or url, key_env or env)
+    if provider == "openai-compatible":
+        if not base_url or not key_env:
+            raise SystemExit("openai-compatible needs --base-url and --api-key-env")
+        return OpenAICompat(model, system, tool, timeout, base_url, key_env)
     raise SystemExit(f"unknown provider {provider!r}")
